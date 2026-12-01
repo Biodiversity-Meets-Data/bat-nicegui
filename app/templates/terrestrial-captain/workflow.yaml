@@ -4,9 +4,9 @@ metadata:
   generateName: terrestrial-captain-
 spec:
   # Workflow parameters, set from the values entered in the CAPTAIN frontend.
-  # The names must match the "param-*" fields sent by the frontend. The
-  # CAPTAIN-lite demo script does not use them yet: it runs on the example
-  # data bundled in the container image.
+  # The names must match the "param-*" fields sent by the frontend. They are
+  # all passed to the CAPTAIN-lite analysis, which so far only uses the number
+  # of time steps: it runs on the example data bundled in the container image.
   arguments:
     parameters:
       - name: aoi_wkt
@@ -41,14 +41,23 @@ spec:
               parameters:
                 - name: species_set
                   value: "{{workflow.parameters.species_set}}"
-                - name: aoi_wkt
-                  value: "{{workflow.parameters.aoi_wkt}}"
         - - name: run-captain
             template: run-captain
             arguments:
               artifacts:  # Input artifact produced by the previous step.
                 - name: captain-input-data
                   from: "{{steps.retrieve-data.outputs.artifacts.captain-input-data}}"
+              parameters:
+                - name: aoi_wkt
+                  value: "{{workflow.parameters.aoi_wkt}}"
+                - name: analysis_type
+                  value: "{{workflow.parameters.analysis_type}}"
+                - name: species_set
+                  value: "{{workflow.parameters.species_set}}"
+                - name: time_steps
+                  value: "{{workflow.parameters.time_steps}}"
+                - name: generate_report
+                  value: "{{workflow.parameters.generate_report}}"
         - - name: render-dashboard
             template: render-dashboard
             arguments:
@@ -63,23 +72,21 @@ spec:
       inputs:
         parameters:
           - name: species_set
-          - name: aoi_wkt
       container:
         image: "ghcr.io/biodiversity-meets-data/bat-terrestrial-captain:latest"
         # Parameter values are passed as environment variables rather than
         # substituted into the script text, so that they cannot be interpreted
-        # as shell code.
+        # as shell code. The area of interest is not passed here: an
+        # environment variable larger than 128 KiB would make the container
+        # fail to start (Argo only moves large values of "args" to files).
         env:
           - name: SPECIES_SET
             value: "{{inputs.parameters.species_set}}"
-          - name: AOI_WKT
-            value: "{{inputs.parameters.aoi_wkt}}"
         command: ["sh", "-c"]
         args:
           - |
             set -eu
             echo "Retrieving data for species set: $SPECIES_SET"
-            echo "Area of interest: $AOI_WKT"
             echo "Using the example data bundled in the container image:"
             ls -R /app/test_data
       outputs:
@@ -98,6 +105,12 @@ spec:
           # data bundled in the image.
           - name: captain-input-data
             path: /app/test_data/
+        parameters:
+          - name: aoi_wkt
+          - name: analysis_type
+          - name: species_set
+          - name: time_steps
+          - name: generate_report
       container:
         # The image must be available from a container registry.
         image: "ghcr.io/biodiversity-meets-data/bat-terrestrial-captain:latest"
