@@ -65,7 +65,7 @@ spec:
           - name: species_set
           - name: aoi_wkt
       container:
-        image: "rengler/captain-lite:latest"
+        image: "ghcr.io/biodiversity-meets-data/bat-terrestrial-captain:latest"
         # Parameter values are passed as environment variables rather than
         # substituted into the script text, so that they cannot be interpreted
         # as shell code.
@@ -99,10 +99,20 @@ spec:
           - name: captain-input-data
             path: /app/test_data/
       container:
-        # The image must be available from a container registry. Its
-        # entrypoint runs the CAPTAIN-lite script, which takes no arguments.
-        image: "rengler/captain-lite:latest"
-        command: ["python", "/app/run_captain_lite.py"]
+        # The image must be available from a container registry.
+        image: "ghcr.io/biodiversity-meets-data/bat-terrestrial-captain:latest"
+        # Each value is a separate argument, not run through a shell. Argo
+        # replaces an argument larger than 128 KiB (e.g. a large area of
+        # interest) with "@<file>"; the captain-lite command reads such files.
+        command: ["captain-lite"]
+        args:
+          - "--aoi_wkt={{inputs.parameters.aoi_wkt}}"
+          - "--analysis_type={{inputs.parameters.analysis_type}}"
+          - "--species_set={{inputs.parameters.species_set}}"
+          - "--time_steps={{inputs.parameters.time_steps}}"
+          - "--generate_report={{inputs.parameters.generate_report}}"
+          - "--data_dir=/app/test_data"
+          - "--output_dir=/app/output"
       outputs:
         artifacts:
           - name: captain-results
@@ -120,7 +130,7 @@ spec:
           - name: captain-results
             path: /app/captain_results/
       container:
-        image: "rengler/captain-lite:latest"
+        image: "ghcr.io/biodiversity-meets-data/bat-terrestrial-captain:latest"
         command: ["sh", "-c"]
         args:
           - |
