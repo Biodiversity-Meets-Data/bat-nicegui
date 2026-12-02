@@ -128,7 +128,7 @@
       "@type": "FormalParameter",
       "additionalType": "Integer",
       "name": "time_steps",
-      "description": "Number of years (time steps) in the simulation, between 1 and 100. Not used yet by the analysis.",
+      "description": "Number of years (time steps) in the simulation, between 1 and 100.",
       "valueRequired": "true"
     },
     {
@@ -144,7 +144,7 @@
       "@type": "FormalParameter",
       "additionalType": "File",
       "name": "dashboard-results",
-      "description": "Workflow output directory containing the maps (PNG) and animations (GIF) produced by the CAPTAIN-lite analysis, and an HTML dashboard (dashboard.html) that displays them.",
+      "description": "Workflow output directory containing the maps (PNG) and animations (GIF) produced by the CAPTAIN-lite analysis, the settings of the run (run_settings.json), and an HTML dashboard (dashboard.html) that displays the images.",
       "valueRequired": "false"
     }
   ]
